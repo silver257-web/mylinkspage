@@ -19,6 +19,7 @@ export default async function PublicPage({ params }) {
   const name = profile.display_name || profile.username;
   return (
     <div className="profile-page"><main className="profile-wrap">
+      <div className="cover" aria-hidden="true" />
       <ShareButton />
       <div className="profile-head">
         {profile.avatar
