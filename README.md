@@ -9,3 +9,5 @@ and get `mylinkspage.vercel.app/<username>` with photo, bio and links.
 - Public page: `/[username]`; admin: `/admin`; auth: `/signup`, `/login`
 - Env: `BLOB_READ_WRITE_TOKEN` (auto-created by the Blob store), `SESSION_SECRET`
 - No email confirmation / password reset yet (no mail service on free tier)
+
+Live: https://mylinkspage.vercel.app
