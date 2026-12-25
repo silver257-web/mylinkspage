@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <main className="wrap hero center">
       <h1>All your links.<br />One simple page.</h1>
-      <p>Claim your username, add your photo, bio and links, and send one URL everywhere.</p>
+      <p>Claim your username, add your photo, bio and links, and send one URL everywhere. No email needed — just a username and a PIN.</p>
       <form onSubmit={(e) => { e.preventDefault(); router.push("/signup?username=" + encodeURIComponent(username.trim().toLowerCase())); }}>
         <div className="claimrow" style={{ maxWidth: 460, margin: "0 auto 14px" }}>
           <span className="prefix">mylinkspage.vercel.app/</span>

@@ -9,7 +9,7 @@ async function current() {
 export async function GET() {
   const user = await current();
   if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
-  const { password_hash, email, ...pub } = user;
+  const { password_hash, pin_hash, email, login_fails, lock_count, lock_until, ...pub } = user;
   return NextResponse.json(pub);
 }
 export async function PUT(req) {
