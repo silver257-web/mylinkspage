@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { detectBrand, BrandIcon } from "@/lib/brands";
 
 async function api(path, opts = {}) {
   const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
@@ -114,7 +115,7 @@ export default function Admin() {
               </>
             ) : (
               <>
-                <div className="meta"><b>{l.title}</b><span>{l.url}</span></div>
+                <div className="meta"><b>{detectBrand(l.url) && <span className="adminicon"><BrandIcon brand={detectBrand(l.url)} size={20} /></span>}{l.title}</b><span>{l.url}</span></div>
                 <button className="iconbtn" onClick={() => move(i, -1)} aria-label="Move up">↑</button>
                 <button className="iconbtn" onClick={() => move(i, 1)} aria-label="Move down">↓</button>
                 <button className="iconbtn" onClick={() => setEditing({ ...l })}>Edit</button>
@@ -129,6 +130,9 @@ export default function Admin() {
           <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="My YouTube channel" required />
           <label>URL</label>
           <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="youtube.com/@yourchannel" required />
+          {newUrl.trim() && (detectBrand(newUrl)
+            ? <p className="small" style={{ marginTop: 8 }}><span className="adminicon"><BrandIcon brand={detectBrand(newUrl)} size={18} /></span>{detectBrand(newUrl).name} logo will show on this button automatically.</p>
+            : <p className="small" style={{ marginTop: 8 }}>Custom link — no logo, plain button.</p>)}
           <div style={{ marginTop: 18 }}><button type="submit">Add link</button></div>
         </form>
       </section>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/store";
 import ShareButton from "./ShareButton";
+import { detectBrand, BrandIcon } from "@/lib/brands";
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +29,17 @@ export default async function PublicPage({ params }) {
         {profile.bio && <p className="bio">{profile.bio}</p>}
       </div>
       <div className="profile-links">
-        {links.map((l) => (
-          <a key={l.id} className="linkbtn" href={l.url} target="_blank" rel="noopener noreferrer">{l.title}<span className="dots">•••</span></a>
-        ))}
+        {links.map((l) => {
+          const brand = detectBrand(l.url);
+          const external = /^https?:/i.test(l.url);
+          return (
+            <a key={l.id} className="linkbtn" href={l.url} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              {brand && <span className="linkicon"><BrandIcon brand={brand} size={24} /></span>}
+              <span className="linktitle">{l.title}</span>
+              <span className="dots">•••</span>
+            </a>
+          );
+        })}
         {links.length === 0 && <p className="small center">No links yet.</p>}
       </div>
       <p className="profile-foot"><Link href="/">✳ mylinkspage</Link></p>

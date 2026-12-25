@@ -48,5 +48,8 @@ h2 { font-size: 19px; margin-bottom: 4px; }
 .profile-links .linkbtn { position: relative; border: none; border-radius: 999px; padding: 17px 52px; font-size: 16px; font-weight: 600; box-shadow: 0 2px 8px rgba(60,70,50,.14); margin: 0; }
 .profile-links .linkbtn:hover { transform: scale(1.015); box-shadow: 0 4px 14px rgba(60,70,50,.18); }
 .profile-links .dots { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #9aa393; font-weight: 700; letter-spacing: 1px; }
+.profile-links .linkicon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+.profile-links .linktitle { display: block; text-align: center; }
+.adminicon { display: inline-flex; vertical-align: -5px; margin-right: 8px; }
 .profile-foot { text-align: center; margin-top: 44px; font-size: 14px; font-weight: 700; color: #44503f; }
 .profile-foot a { text-decoration: none; }
