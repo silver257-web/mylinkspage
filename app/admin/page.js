@@ -1,10 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { browserClient } from "@/lib/supabase";
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
 
 export default function Admin() {
-  const supabase = browserClient();
-  const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [links, setLinks] = useState([]);
   const [msg, setMsg] = useState("");
@@ -13,73 +17,67 @@ export default function Admin() {
   const [newUrl, setNewUrl] = useState("");
   const [editing, setEditing] = useState(null);
 
-  async function load(uid) {
-    const { data: p } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
-    setProfile(p);
-    if (p) {
-      const { data: l } = await supabase.from("links").select("*").eq("profile_id", uid).order("sort_order");
-      setLinks(l || []);
-    }
+  async function load() {
+    try {
+      const p = await api("/api/me");
+      setProfile(p); setLinks(p.links || []);
+    } catch { window.location.href = "/login"; }
   }
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) { window.location.href = "/login"; return; }
-      setUser(data.user); load(data.user.id);
-    });
-  }, []);
+  useEffect(() => { load(); }, []);
 
   async function saveProfile(e) {
     e.preventDefault(); setErr(""); setMsg("");
-    const { error } = await supabase.from("profiles")
-      .update({ display_name: profile.display_name, bio: profile.bio }).eq("id", user.id);
-    if (error) setErr(error.message); else setMsg("Profile saved.");
+    try {
+      await api("/api/me", { method: "PUT", body: JSON.stringify({ display_name: profile.display_name, bio: profile.bio }) });
+      setMsg("Profile saved.");
+    } catch (e2) { setErr(e2.message); }
   }
-  async function uploadAvatar(e) {
+  function uploadAvatar(e) {
     const file = e.target.files[0]; if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { setErr("Photo must be under 2 MB."); return; }
-    const ext = file.name.split(".").pop().toLowerCase();
-    const path = `${user.id}/avatar.${ext}`;
-    const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
-    if (error) { setErr(error.message); return; }
-    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-    const url = data.publicUrl + "?v=" + Date.now();
-    await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
-    setProfile({ ...profile, avatar_url: url }); setMsg("Photo updated.");
+    if (file.size > 8 * 1024 * 1024) { setErr("Photo must be under 8 MB."); return; }
+    const img = new Image();
+    img.onload = async () => {
+      const size = 512;
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, size / Math.max(img.width, img.height));
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      try {
+        await api("/api/me", { method: "PUT", body: JSON.stringify({ avatar: dataUrl }) });
+        setProfile((p) => ({ ...p, avatar: dataUrl })); setMsg("Photo updated.");
+      } catch (e2) { setErr(e2.message); }
+    };
+    img.src = URL.createObjectURL(file);
+  }
+  async function saveLinks(next) {
+    const data = await api("/api/links", { method: "PUT", body: JSON.stringify({ links: next }) });
+    setLinks(data.links);
   }
   async function addLink(e) {
     e.preventDefault(); setErr("");
-    let url = newUrl.trim();
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-    const { error } = await supabase.from("links").insert({
-      profile_id: user.id, title: newTitle.trim(), url,
-      sort_order: links.length ? Math.max(...links.map((l) => l.sort_order)) + 1 : 0,
-    });
-    if (error) { setErr(error.message); return; }
-    setNewTitle(""); setNewUrl(""); load(user.id);
+    try { await saveLinks([...links, { title: newTitle.trim(), url: newUrl.trim() }]); setNewTitle(""); setNewUrl(""); }
+    catch (e2) { setErr(e2.message); }
   }
   async function saveLink(l) {
-    let url = l.url.trim();
-    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-    const { error } = await supabase.from("links").update({ title: l.title.trim(), url }).eq("id", l.id);
-    if (error) setErr(error.message); else { setEditing(null); load(user.id); }
+    try { await saveLinks(links.map((x) => (x.id === l.id ? l : x))); setEditing(null); }
+    catch (e2) { setErr(e2.message); }
   }
   async function deleteLink(id) {
     if (!confirm("Delete this link?")) return;
-    await supabase.from("links").delete().eq("id", id); load(user.id);
+    try { await saveLinks(links.filter((x) => x.id !== id)); } catch (e2) { setErr(e2.message); }
   }
   async function move(i, dir) {
     const j = i + dir; if (j < 0 || j >= links.length) return;
-    const a = links[i], b = links[j];
-    await supabase.from("links").update({ sort_order: b.sort_order }).eq("id", a.id);
-    await supabase.from("links").update({ sort_order: a.sort_order }).eq("id", b.id);
-    load(user.id);
+    const next = [...links]; [next[i], next[j]] = [next[j], next[i]];
+    try { await saveLinks(next); } catch (e2) { setErr(e2.message); }
   }
   if (!profile) return <main className="wrap center"><p>Loading...</p></main>;
   return (
     <main className="wrap">
       <div className="row" style={{ marginBottom: 20 }}>
         <h2 style={{ flex: 2 }}>Your page</h2>
-        <button className="ghost" onClick={async () => { await supabase.auth.signOut(); window.location.href = "/"; }}>Sign out</button>
+        <button className="ghost" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); window.location.href = "/"; }}>Sign out</button>
       </div>
       <p className="small" style={{ marginBottom: 20 }}>Your link: <a href={"/" + profile.username} target="_blank"><b>mylinkspage.vercel.app/{profile.username}</b></a></p>
       {err && <div className="err">{err}</div>}
@@ -87,12 +85,11 @@ export default function Admin() {
       <section className="card">
         <h2>Profile</h2>
         <div className="center" style={{ margin: "14px 0" }}>
-          {profile.avatar_url
-            ? <img className="avatar" src={profile.avatar_url} alt="" />
+          {profile.avatar
+            ? <img className="avatar" src={profile.avatar} alt="" />
             : <div className="avatar avatar-fallback">{(profile.display_name || profile.username).charAt(0).toUpperCase()}</div>}
           <label className="btn" style={{ cursor: "pointer" }}>Change photo
             <input type="file" accept="image/*" onChange={uploadAvatar} style={{ display: "none" }} /></label>
-          <p className="small" style={{ marginTop: 8 }}>Under 2 MB</p>
         </div>
         <form onSubmit={saveProfile}>
           <label>Display name</label>

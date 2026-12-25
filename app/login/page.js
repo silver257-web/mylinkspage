@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { browserClient } from "@/lib/supabase";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -10,9 +9,11 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault(); setErr(""); setBusy(true);
-    const { error } = await browserClient().auth.signInWithPassword({ email, password });
+    const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }) });
+    const data = await res.json().catch(() => ({}));
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (!res.ok) { setErr(data.error || "Sign in failed."); return; }
     window.location.href = "/admin";
   }
   return (
