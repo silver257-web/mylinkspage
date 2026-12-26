@@ -17,6 +17,24 @@ export default function Admin() {
   const [newTitle, setNewTitle] = useState("");
   const [newUrl, setNewUrl] = useState("");
   const [editing, setEditing] = useState(null);
+  const [copied, setCopied] = useState(false);
+
+  async function copyMasterLink() {
+    const masterLink = window.location.origin + "/" + profile.username;
+    try {
+      await navigator.clipboard.writeText(masterLink);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = masterLink;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch { window.prompt("Copy your link:", masterLink); }
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   async function load() {
     try {
@@ -80,7 +98,10 @@ export default function Admin() {
         <h2 style={{ flex: 2 }}>Your page</h2>
         <button className="ghost" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); window.location.href = "/"; }}>Sign out</button>
       </div>
-      <p className="small" style={{ marginBottom: 20 }}>Your link: <a href={"/" + profile.username} target="_blank"><b>mylinkspage.vercel.app/{profile.username}</b></a></p>
+      <div className="row" style={{ marginBottom: 20, alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <p className="small" style={{ flex: 2, minWidth: 200 }}>Your link: <a href={"/" + profile.username} target="_blank"><b>mylinkspage.vercel.app/{profile.username}</b></a></p>
+        <button type="button" style={{ flex: "none" }} onClick={copyMasterLink}>{copied ? "Copied!" : "Copy link"}</button>
+      </div>
       {err && <div className="err">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
       <section className="card">
