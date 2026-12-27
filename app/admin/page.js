@@ -14,8 +14,10 @@ export default function Admin() {
   const [links, setLinks] = useState([]);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [newType, setNewType] = useState("link");
   const [newTitle, setNewTitle] = useState("");
   const [newUrl, setNewUrl] = useState("");
+  const [newPhone, setNewPhone] = useState("");
   const [editing, setEditing] = useState(null);
   const [copied, setCopied] = useState(false);
 
@@ -73,9 +75,17 @@ export default function Admin() {
     const data = await api("/api/links", { method: "PUT", body: JSON.stringify({ links: next }) });
     setLinks(data.links);
   }
+  function switchType(t) {
+    setNewType(t);
+    if (t === "phone" && !newTitle.trim()) setNewTitle("Save my number");
+    if (t === "link" && newTitle.trim() === "Save my number") setNewTitle("");
+  }
   async function addLink(e) {
     e.preventDefault(); setErr("");
-    try { await saveLinks([...links, { title: newTitle.trim(), url: newUrl.trim() }]); setNewTitle(""); setNewUrl(""); }
+    const item = newType === "phone"
+      ? { type: "phone", title: newTitle.trim() || "Save my number", phone: newPhone.trim() }
+      : { title: newTitle.trim(), url: newUrl.trim() };
+    try { await saveLinks([...links, item]); setNewTitle(""); setNewUrl(""); setNewPhone(""); setMsg(newType === "phone" ? "Phone number added — visitors can now tap to save it as a contact." : ""); }
     catch (e2) { setErr(e2.message); }
   }
   async function saveLink(l) {
@@ -129,14 +139,16 @@ export default function Admin() {
               <>
                 <div className="meta">
                   <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} style={{ marginBottom: 6 }} />
-                  <input value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })} />
+                  {editing.type === "phone"
+                    ? <input type="tel" inputMode="tel" autoComplete="tel" value={editing.phone || ""} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} placeholder="+1 312 555 0123" />
+                    : <input value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })} />}
                 </div>
                 <button className="iconbtn" onClick={() => saveLink(editing)}>Save</button>
                 <button className="iconbtn" onClick={() => setEditing(null)}>Cancel</button>
               </>
             ) : (
               <>
-                <div className="meta"><b>{detectBrand(l.url) && <span className="adminicon"><BrandIcon brand={detectBrand(l.url)} size={20} /></span>}{l.title}</b><span>{l.url}</span></div>
+                <div className="meta"><b>{detectBrand(l.url) && <span className="adminicon"><BrandIcon brand={detectBrand(l.url)} size={20} /></span>}{l.title}</b><span>{l.type === "phone" ? `${l.phone} · visitors tap to save as contact` : l.url}</span></div>
                 <button className="iconbtn" onClick={() => move(i, -1)} aria-label="Move up">↑</button>
                 <button className="iconbtn" onClick={() => move(i, 1)} aria-label="Move down">↓</button>
                 <button className="iconbtn" onClick={() => setEditing({ ...l })}>Edit</button>
@@ -147,14 +159,32 @@ export default function Admin() {
         ))}
         {links.length === 0 && <p className="small" style={{ padding: "10px 0" }}>No links yet — add your first one below.</p>}
         <form onSubmit={addLink}>
-          <label>Link title</label>
-          <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="My YouTube channel" required />
-          <label>URL</label>
-          <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="youtube.com/@yourchannel" required />
-          {newUrl.trim() && (detectBrand(newUrl)
-            ? <p className="small" style={{ marginTop: 8 }}><span className="adminicon"><BrandIcon brand={detectBrand(newUrl)} size={18} /></span>{detectBrand(newUrl).name} logo will show on this button automatically.</p>
-            : <p className="small" style={{ marginTop: 8 }}>Custom link — no logo, plain button.</p>)}
-          <div style={{ marginTop: 18 }}><button type="submit">Add link</button></div>
+          <label>Add to your page</label>
+          <div className="typeswitch" role="group" aria-label="What to add">
+            <button type="button" className={newType === "link" ? "on" : ""} onClick={() => switchType("link")}>Link</button>
+            <button type="button" className={newType === "phone" ? "on" : ""} onClick={() => switchType("phone")}>Phone number</button>
+          </div>
+          <label>{newType === "phone" ? "Button title" : "Link title"}</label>
+          <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder={newType === "phone" ? "Save my number" : "My YouTube channel"} required />
+          {newType === "phone" ? (
+            <>
+              <label>Phone number</label>
+              <input type="tel" inputMode="tel" autoComplete="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="+1 312 555 0123" required />
+              <p className="small" style={{ marginTop: 8 }}>
+                <span className="adminicon"><BrandIcon brand={{ name: "Phone", color: "1c1c1c", custom: "contact" }} size={18} /></span>
+                Visitors tap this button and their phone opens “add contact” with your name and this number ready to save. Include your country code (+1 for US) — the number will be public on your page.
+              </p>
+            </>
+          ) : (
+            <>
+              <label>URL</label>
+              <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="youtube.com/@yourchannel" required />
+              {newUrl.trim() && (detectBrand(newUrl)
+                ? <p className="small" style={{ marginTop: 8 }}><span className="adminicon"><BrandIcon brand={detectBrand(newUrl)} size={18} /></span>{detectBrand(newUrl).name} logo will show on this button automatically.</p>
+                : <p className="small" style={{ marginTop: 8 }}>Custom link — no logo, plain button.</p>)}
+            </>
+          )}
+          <div style={{ marginTop: 18 }}><button type="submit">{newType === "phone" ? "Add phone number" : "Add link"}</button></div>
         </form>
       </section>
     </main>

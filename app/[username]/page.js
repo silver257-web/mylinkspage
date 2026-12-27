@@ -33,8 +33,16 @@ export default async function PublicPage({ params }) {
         {links.map((l) => {
           const brand = detectBrand(l.url);
           const external = /^https?:/i.test(l.url);
+          // Phone buttons download a vCard so the visitor can save the number
+          // as a contact (iOS/Android open the add-contact screen).
+          const isPhone = l.type === "phone";
+          const href = isPhone
+            ? `/api/contact/${profile.username}?linkId=${encodeURIComponent(l.id)}`
+            : l.url;
           return (
-            <a key={l.id} className="linkbtn" href={l.url} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            <a key={l.id} className="linkbtn" href={href}
+              {...(external && !isPhone ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              {...(isPhone ? { "aria-label": `${l.title} — save ${name} as a contact` } : {})}>
               {brand && <span className="linkicon"><BrandIcon brand={brand} size={24} /></span>}
               <span className="linktitle">{l.title}</span>
               <span className="dots">•••</span>

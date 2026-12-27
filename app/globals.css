@@ -55,3 +55,6 @@ h2 { font-size: 19px; margin-bottom: 4px; }
 .adminicon { display: inline-flex; vertical-align: -5px; margin-right: 8px; }
 .profile-foot { text-align: center; margin-top: 44px; font-size: 14px; font-weight: 700; color: #44503f; }
 .profile-foot a { text-decoration: none; }
+.typeswitch { display: flex; gap: 4px; background: #f0ece2; border-radius: 999px; padding: 4px; }
+.typeswitch button { flex: 1; background: transparent; color: #555; padding: 10px 12px; font-size: 15px; }
+.typeswitch button.on { background: #1c1c1c; color: #fff; }
