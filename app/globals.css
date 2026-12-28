@@ -58,3 +58,56 @@ h2 { font-size: 19px; margin-bottom: 4px; }
 .typeswitch { display: flex; gap: 4px; background: #f0ece2; border-radius: 999px; padding: 4px; }
 .typeswitch button { flex: 1; background: transparent; color: #555; padding: 10px 12px; font-size: 15px; }
 .typeswitch button.on { background: #1c1c1c; color: #fff; }
+
+/* Public profile — dark green / gold digital identity card (Ann screenshot) */
+.lx-page { min-height: 100vh; background: #04150f; color: #f4f7f4; }
+.lx-wrap { max-width: 440px; margin: 0 auto; padding: 22px 18px 34px; background: linear-gradient(180deg,#07271e 0%,#052018 55%,#041a13 100%); min-height: 100vh; box-shadow: 0 0 60px rgba(0,0,0,.55); }
+.lx-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.lx-brand { display: flex; align-items: center; gap: 13px; }
+.lx-logo { width: 52px; height: 52px; border-radius: 15px; background: #e2c078; color: #17382c; display: flex; align-items: center; justify-content: center; flex: none; }
+.lx-brandtext { display: flex; flex-direction: column; gap: 3px; }
+.lx-brandtext strong { font-size: 20px; font-weight: 700; letter-spacing: .01em; line-height: 1; }
+.lx-brandtext small { font-size: 12px; letter-spacing: .14em; color: #9db8ab; font-weight: 600; }
+.lx-dots { background: transparent; padding: 10px 4px; display: flex; gap: 5px; align-items: center; }
+.lx-dots span { width: 5px; height: 5px; border-radius: 50%; background: #e2c078; display: block; }
+.lx-card { background: linear-gradient(160deg,#0e3d2f,#0b3529); border: 1px solid rgba(226,192,120,.14); border-radius: 24px; padding: 24px 22px 22px; }
+.lx-head { display: flex; gap: 20px; align-items: center; }
+.lx-avatar { width: 118px; height: 118px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid #e2c078; background: #0a2e23; }
+.lx-avatar-fallback { display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 700; color: #e2c078; }
+.lx-headtext { min-width: 0; }
+.lx-headtext h1 { font-size: 29px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; overflow-wrap: break-word; }
+.lx-role { color: #e2c078; font-size: 15.5px; font-weight: 600; margin-top: 9px; }
+.lx-location { color: #a9c0b3; font-size: 15px; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.lx-bio { font-size: 15.5px; line-height: 1.5; color: #e8efe9; margin-top: 20px; white-space: pre-wrap; }
+.lx-divider { height: 1px; background: rgba(226,192,120,.22); margin: 22px 0; }
+.lx-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lx-btn { height: 96px; border-radius: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; font-size: 16.5px; font-weight: 600; text-decoration: none; }
+.lx-btn-gold { background: #e2c078; color: #143126; }
+.lx-btn-outline { background: rgba(4,26,19,.45); color: #f4f7f4; border: 1.5px solid rgba(226,192,120,.45); }
+.lx-btn-off { opacity: .45; }
+.lx-section { font-size: 20px; font-weight: 700; margin: 30px 2px 18px; }
+.lx-rows { display: flex; flex-direction: column; gap: 20px; }
+.lx-links { margin-top: 20px; }
+.lx-row { display: flex; align-items: center; gap: 16px; }
+.lx-rowicon { width: 57px; height: 57px; border-radius: 15px; background: #123f31; color: #e2c078; display: flex; align-items: center; justify-content: center; flex: none; }
+.lx-rowtext { flex: 1; min-width: 0; text-decoration: none; display: flex; flex-direction: column; gap: 3px; }
+.lx-rowtext strong { font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-rowtext small { font-size: 14.5px; color: #9db8ab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-copy { background: transparent; color: #c9d8ce; padding: 10px 2px; flex: none; display: flex; }
+.lx-rowend { color: #c9d8ce; flex: none; display: flex; padding-right: 2px; }
+.lx-connect { margin-top: 30px; border: 1.5px solid rgba(226,192,120,.35); border-radius: 20px; padding: 24px 22px 20px; background: rgba(10,44,34,.55); }
+.lx-connect-main { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.lx-connect-text h2 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.lx-connect-text p { font-size: 14.5px; color: #a9c0b3; line-height: 1.45; }
+.lx-qr { width: 112px; height: 112px; background: #fff; border-radius: 13px; padding: 9px; flex: none; }
+.lx-qr svg { width: 100%; height: 100%; display: block; }
+.lx-socials { display: flex; justify-content: center; gap: 34px; margin-top: 22px; }
+.lx-socials a { display: flex; }
+.lx-footer { text-align: center; margin-top: 26px; font-size: 11.5px; letter-spacing: .16em; color: #8fae9d; font-weight: 600; }
+.lx-footer a { text-decoration: none; }
+@media (max-width: 380px) {
+  .lx-avatar { width: 96px; height: 96px; }
+  .lx-headtext h1 { font-size: 25px; }
+  .lx-btn { height: 88px; }
+  .lx-qr { width: 96px; height: 96px; }
+}

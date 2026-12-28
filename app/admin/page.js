@@ -49,7 +49,7 @@ export default function Admin() {
   async function saveProfile(e) {
     e.preventDefault(); setErr(""); setMsg("");
     try {
-      await api("/api/me", { method: "PUT", body: JSON.stringify({ display_name: profile.display_name, bio: profile.bio }) });
+      await api("/api/me", { method: "PUT", body: JSON.stringify({ display_name: profile.display_name, bio: profile.bio, role: profile.role || '', location: profile.location || '', contact_email: profile.contact_email || '', whatsapp: profile.whatsapp || '', website: profile.website || '', website_label: profile.website_label || '' }) });
       setMsg("Profile saved.");
     } catch (e2) { setErr(e2.message); }
   }
@@ -128,6 +128,19 @@ export default function Admin() {
           <input value={profile.display_name || ""} onChange={(e) => setProfile({ ...profile, display_name: e.target.value })} />
           <label>Bio</label>
           <textarea rows={3} value={profile.bio || ""} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} />
+          <label>Role / title</label>
+          <input value={profile.role || ""} onChange={(e) => setProfile({ ...profile, role: e.target.value })} placeholder="Creative Professional" />
+          <label>Location</label>
+          <input value={profile.location || ""} onChange={(e) => setProfile({ ...profile, location: e.target.value })} placeholder="Illinois, USA" />
+          <label>Email address (public)</label>
+          <input type="email" value={profile.contact_email || ""} onChange={(e) => setProfile({ ...profile, contact_email: e.target.value })} placeholder="hello@example.com" />
+          <label>WhatsApp number or wa.me link</label>
+          <input value={profile.whatsapp || ""} onChange={(e) => setProfile({ ...profile, whatsapp: e.target.value })} placeholder="+1 312 555 0123" />
+          <label>Website (online presence)</label>
+          <input value={profile.website || ""} onChange={(e) => setProfile({ ...profile, website: e.target.value })} placeholder="yourwebsite.com" />
+          <label>Online presence label</label>
+          <input value={profile.website_label || ""} onChange={(e) => setProfile({ ...profile, website_label: e.target.value })} placeholder="Website and social profiles" />
+          <p className="small" style={{ marginTop: 10 }}>These fill your public card: role and location under your name, WhatsApp button, and the Get in touch rows. Add a Phone number link below for the gold Save Contact button.</p>
           <div style={{ marginTop: 18 }}><button type="submit">Save profile</button></div>
         </form>
       </section>

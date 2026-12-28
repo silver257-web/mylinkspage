@@ -5,5 +5,9 @@ export default function ShareButton() {
     if (navigator.share) { try { await navigator.share({ url }); } catch {} }
     else { await navigator.clipboard.writeText(url); alert("Link copied"); }
   }
-  return <button className="sharebtn" onClick={share} aria-label="Share this page">↗</button>;
+  return (
+    <button className="lx-dots" onClick={share} aria-label="Share this page" title="Share this page">
+      <span /><span /><span />
+    </button>
+  );
 }
